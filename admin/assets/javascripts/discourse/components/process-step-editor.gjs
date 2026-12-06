@@ -11,6 +11,7 @@ import { service } from "@ember/service";
 import DButton from "discourse/components/d-button";
 import Textarea from "discourse/components/d-textarea";
 import DToggleSwitch from "discourse/components/d-toggle-switch";
+import withEventValue from "discourse/helpers/with-event-value";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
 import not from "discourse/truth-helpers/helpers/not";
@@ -167,6 +168,7 @@ export default class ProcessStepEditor extends Component {
         <label>{{I18n.t "admin.process_manager.processes.description"}}</label>
         <Textarea
           class="process-editor__description"
+          @input={{withEventValue (fn (mut this.editingModel.description))}}
           @value={{this.editingModel.description}}
           disabled={{this.editingModel.system}}
         />
@@ -200,6 +202,7 @@ export default class ProcessStepEditor extends Component {
           }}</label>
         <Textarea
           class="process-editor__ai_prompt"
+          @input={{withEventValue (fn (mut this.editingModel.ai_prompt))}}
           @value={{this.editingModel.ai_prompt}}
           disabled={{not this.editingModel.ai_enabled}}
         />

@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Input } from "@ember/component";
+import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
@@ -12,6 +13,7 @@ import DBreadcrumbsItem from "discourse/components/d-breadcrumbs-item";
 import DButton from "discourse/components/d-button";
 import Textarea from "discourse/components/d-textarea";
 import DToggleSwitch from "discourse/components/d-toggle-switch";
+import withEventValue from "discourse/helpers/with-event-value";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import I18n, { i18n } from "discourse-i18n";
 import ProcessStepListEditor from "./process-step-list-editor";
@@ -227,6 +229,7 @@ export default class ProcessEditor extends Component {
         <label>{{I18n.t "admin.process_manager.processes.description"}}</label>
         <Textarea
           class="process-editor__description"
+          @input={{withEventValue (fn (mut this.editingModel.description))}}
           @value={{this.editingModel.description}}
           disabled={{this.editingModel.system}}
         />
