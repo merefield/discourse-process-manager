@@ -4,7 +4,12 @@ plugins:
     default: true
   process_manager_openai_api_key:
     client: false
-    default: ''
+    secret: true
+    default: ""
+  process_manager_typesafe_api_key:
+    client: false
+    secret: true
+    default: ""
   process_manager_overdue_days_default:
     client: true
     type: integer
@@ -24,6 +29,8 @@ plugins:
       - gpt-4o-mini
       - gpt-4-turbo
       - gpt-4
+      - gpt-6-luna
+      - jev-latest
   process_manager_charts_allowed_groups:
     client: false
     type: group_list

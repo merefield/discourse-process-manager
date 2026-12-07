@@ -2,7 +2,7 @@
 
 module ProcessManager
   class Transition
-    def transition(actor, topic, option)
+    def transition(actor, topic, option, expected_step_id: nil)
       success = false
 
       process_state =
@@ -15,6 +15,7 @@ module ProcessManager
 
       current_step = process_state.process_step
       return false unless current_step
+      return false if expected_step_id && current_step.id != expected_step_id
 
       process_step_option_by_slug =
         current_step.process_step_options.index_by do |process_step_option|
@@ -28,6 +29,7 @@ module ProcessManager
           process_step.id == process_step_option.target_process_step_id
         end
       return false if target_step.blank?
+      return false if expected_step_id && target_step.id == expected_step_id
 
       user_id, username = resolve_actor(actor)
 
@@ -45,6 +47,10 @@ module ProcessManager
 
         # move topic + process state
         topic.update!(category_id: target_step.category_id)
+        if expected_step_id
+          process_state.lock!
+          raise ActiveRecord::Rollback if process_state.process_step_id != expected_step_id
+        end
         process_state.update!(process_step_id: target_step.id)
 
         ProcessManager::ProcessAuditLog.create!(

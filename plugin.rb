@@ -6,9 +6,6 @@
 # contact_emails: robert@pavilion.tech
 # url: https://github.com/merefield/discourse-process-manager
 
-gem "event_stream_parser", "1.0.0", { require: false }
-gem "ruby-openai", "8.1.0", { require: false }
-
 enabled_site_setting :process_manager_enabled
 
 register_asset "stylesheets/common/process_manager_common.scss"

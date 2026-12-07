@@ -42,7 +42,7 @@ If you are new to the terminology, see:
 - Process visualization modal from topic and list links
 - Data Explorer audit query support
 - Data Explorer process stats query support for chart-oriented time series
-- Optional direct OpenAI-assisted step handling with prompt + option guardrails
+- Optional AI-assisted step handling with OpenAI Chat Completions, OpenAI Decisions, or TypeSafe Jev
 
 ## Quickstart
 
@@ -60,9 +60,10 @@ If you are new to the terminology, see:
 
 - `process_manager_enabled`: enables/disables Process Manager behavior.
 - `process_manager_overdue_days_default`: default overdue threshold in days; `0` disables overdue by default.
-- `process_manager_openai_api_key`: API key for AI actions.
-- `process_manager_ai_model`: model used for AI actions.
-- `process_manager_ai_prompt_system`: system prompt support for AI transitions.
+- `process_manager_ai_model`: model used for all AI-enabled workflow steps on the site.
+- `process_manager_openai_api_key`: API key for GPT models, including GPT-6 Luna.
+- `process_manager_typesafe_api_key`: TypeSafe API key for Jev.
+- `process_manager_ai_prompt_system`: additional instructions for all AI-enabled workflow steps.
 - `process_manager_charts_allowed_groups`: non-admin groups allowed to view process charts.
 
 ### Process definition setup
@@ -152,13 +153,13 @@ The plugin schedules and runs the following jobs:
 
 ### AI actions
 
-You can leverage direct OpenAI integration to handle a step. This is self-contained in Process Manager and does not depend on Discourse AI.
+Choose a model in `process_manager_ai_model` and enter its provider’s API key. Select `jev-latest` for TypeSafe Jev, `gpt-6-luna` for OpenAI Decisions, or one of the other GPT models for OpenAI Chat Completions. The default is `gpt-4o-mini`.
 
-You need `process_manager_openai_api_key`, AI enabled on the step, and a prompt including both `{{options}}` and `{{topic}}`. You can also tune behavior with `process_manager_ai_model` and `process_manager_ai_prompt_system`.
+Enable AI on a step and write a prompt. Use `{{options}}` for the available option slugs and `{{topic}}` for the text of the topic’s first post. Process Manager sends the expanded prompt to the selected provider.
 
-Example prompt:
+For example, `Choose from {{options}}. Choose accept if the topic says the food is delicious. Otherwise choose reject. Topic: {{topic}}`
 
-`your options are {{options}}. if the following text states it is delicious, please accept, otherwise reject. {{topic}} answer with one word from those options`
+Give each AI-enabled step at least one option that leads to a different step in the same process. Every model selects one of these options. A step with a single valid option takes that path directly. If a provider request fails, Process Manager can try again at the next scheduled run.
 
 ## Introductory Concepts
 
