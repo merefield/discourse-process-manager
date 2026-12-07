@@ -8,3 +8,5 @@ node_modules/
 vendor/*
 .yarn/*
 .yarnrc
+.eslintcache
+/tsconfig.tsbuildinfo

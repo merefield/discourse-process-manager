@@ -4,12 +4,12 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
-import DBreadcrumbsItem from "discourse/components/d-breadcrumbs-item";
-import DToggleSwitch from "discourse/components/d-toggle-switch";
-import concatClass from "discourse/helpers/concat-class";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import DBreadcrumbsItem from "discourse/ui-kit/d-breadcrumbs-item";
+import DToggleSwitch from "discourse/ui-kit/d-toggle-switch";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
-import ProcessEditor from "./process-editor";
+import ProcessEditor from "./process-editor.gjs";
 
 export default class ProcessListEditor extends Component {
   @service adminPluginNavManager;
@@ -30,8 +30,8 @@ export default class ProcessListEditor extends Component {
 
   <template>
     <DBreadcrumbsItem
-      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes"
       @label={{i18n "admin.process_manager.processes.short_title"}}
+      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes"
     />
     <section class="process-list-editor__current admin-detail pull-left">
       {{#if @currentProcess}}
@@ -50,11 +50,11 @@ export default class ProcessListEditor extends Component {
             <tbody>
               {{#each @processes as |process|}}
                 <tr
-                  data-process-id={{process.id}}
-                  class={{concatClass
+                  class={{dConcatClass
                     "process-list__row d-admin-row__content"
                     (if process.priority "priority")
                   }}
+                  data-process-id={{process.id}}
                 >
                   <td class="d-admin-row__detail">
                     <DToggleSwitch
@@ -76,9 +76,9 @@ export default class ProcessListEditor extends Component {
                   </td>
                   <td class="d-admin-row__controls">
                     <LinkTo
-                      @route="adminPlugins.show.processes.edit"
-                      @model={{process}}
                       class="btn btn-text btn-small"
+                      @model={{process}}
+                      @route="adminPlugins.show.processes.edit"
                     >{{i18n "admin.process_manager.processes.edit"}}
                     </LinkTo>
                   </td>
@@ -90,8 +90,8 @@ export default class ProcessListEditor extends Component {
           <div class="process-list-editor__empty empty-state">
             <p>{{i18n "admin.process_manager.processes.none"}}</p>
             <LinkTo
-              @route="adminPlugins.show.processes.new"
               class="btn btn-primary process-list-editor__empty-new-button"
+              @route="adminPlugins.show.processes.new"
             >
               {{i18n "admin.process_manager.processes.new"}}
             </LinkTo>

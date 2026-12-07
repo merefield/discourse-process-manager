@@ -6,17 +6,17 @@ import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
-import DBreadcrumbsItem from "discourse/components/d-breadcrumbs-item";
-import DButton from "discourse/components/d-button";
-import DPageSubheader from "discourse/components/d-page-subheader";
-import DToggleSwitch from "discourse/components/d-toggle-switch";
-import categoryLink from "discourse/helpers/category-link";
-import concatClass from "discourse/helpers/concat-class";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { bind } from "discourse/lib/decorators";
+import DBreadcrumbsItem from "discourse/ui-kit/d-breadcrumbs-item";
+import DButton from "discourse/ui-kit/d-button";
+import DPageSubheader from "discourse/ui-kit/d-page-subheader";
+import DToggleSwitch from "discourse/ui-kit/d-toggle-switch";
+import dCategoryLink from "discourse/ui-kit/helpers/d-category-link";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
-import ProcessLinkButton from "./process-link-button";
-import ProcessStepEditor from "./process-step-editor";
+import ProcessLinkButton from "./process-link-button.gjs";
+import ProcessStepEditor from "./process-step-editor.gjs";
 
 export default class ProcessStepsListEditor extends Component {
   @service adminPluginNavManager;
@@ -142,8 +142,8 @@ export default class ProcessStepsListEditor extends Component {
 
   <template>
     <DBreadcrumbsItem
-      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes/steps"
       @label={{i18n "admin.process_manager.processes.steps.short_title"}}
+      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes/steps"
     />
     <section
       class="process-step-list-editor__current admin-detail pull-left"
@@ -157,10 +157,10 @@ export default class ProcessStepsListEditor extends Component {
         />
       {{else}}
         <DPageSubheader
-          @titleLabel={{i18n "admin.process_manager.processes.steps.title"}}
           @descriptionLabel={{i18n
             "admin.process_manager.processes.steps.list_description"
           }}
+          @titleLabel={{i18n "admin.process_manager.processes.steps.title"}}
         />
 
         {{#if this.processStepsPresent}}
@@ -189,10 +189,10 @@ export default class ProcessStepsListEditor extends Component {
             <tbody>
               {{#each this.processSteps as |step|}}
                 <tr
-                  data-process-step-id={{step.position}}
-                  class={{concatClass
+                  class={{dConcatClass
                     "process-step-list__row d-admin-row__content"
                   }}
+                  data-process-step-id={{step.position}}
                 >
                   <td class="d-admin-row__overview">
                     <div class="process-step-list__position">
@@ -210,7 +210,7 @@ export default class ProcessStepsListEditor extends Component {
                   </td>
                   <td class="d-admin-row__overview">
                     <div class="process-step-list__category_name">
-                      {{categoryLink step.category}}
+                      {{dCategoryLink step.category}}
                     </div>
                   </td>
                   <td class="d-admin-row__overview">
@@ -221,8 +221,8 @@ export default class ProcessStepsListEditor extends Component {
                   <td class="d-admin-row__overview">
                     <DToggleSwitch
                       class="process-editor__ai_enabled"
-                      @state={{step.ai_enabled}}
                       @label="admin.process_manager.processes.enabled"
+                      @state={{step.ai_enabled}}
                       {{on "click" (fn this.toggleAiEnabled step)}}
                     />
                   </td>
@@ -249,9 +249,9 @@ export default class ProcessStepsListEditor extends Component {
                       />
                     {{/unless}}
                     <LinkTo
-                      @route="adminPlugins.show.processes.steps.edit"
-                      @models={{array @process.id step}}
                       class="btn btn-text btn-small"
+                      @models={{array @process.id step}}
+                      @route="adminPlugins.show.processes.steps.edit"
                     >{{i18n "admin.process_manager.processes.edit"}}
                     </LinkTo>
                   </td>
@@ -261,9 +261,9 @@ export default class ProcessStepsListEditor extends Component {
           </table>
         {{/if}}
         <ProcessLinkButton
-          @route="adminPlugins.show.processes.steps.new"
           @label="admin.process_manager.processes.steps.new"
           @model={{@process}}
+          @route="adminPlugins.show.processes.steps.new"
         />
       {{/if}}
     </section>

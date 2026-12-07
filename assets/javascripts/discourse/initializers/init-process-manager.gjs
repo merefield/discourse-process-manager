@@ -2,72 +2,72 @@ import SortableColumn from "discourse/components/topic-list/header/sortable-colu
 import { addDiscoveryQueryParam } from "discourse/controllers/discovery/list";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import { i18n } from "discourse-i18n";
-import ProcessNameLink from "./../components/process-name-link";
+import ProcessNameLink from "./../components/process-name-link.gjs";
 
 const PROCESS_LIST_ROUTES = ["discovery.processes", "discovery.processCharts"];
 
 const processNameHeader = <template>
   <SortableColumn
-    @sortable={{@sortable}}
+    @activeOrder={{@activeOrder}}
+    @ascending={{@ascending}}
+    @changeSort={{@changeSort}}
+    @name="process-name"
     @number="false"
     @order="process-name"
-    @activeOrder={{@activeOrder}}
-    @changeSort={{@changeSort}}
-    @ascending={{@ascending}}
-    @name="process-name"
+    @sortable={{@sortable}}
   />
 </template>;
 
 const processNameCell = <template>
   <td class="process-name">
     <ProcessNameLink
-      @topic_id={{@topic.id}}
-      @process_name={{@topic.process_name}}
       @label={{@topic.process_name}}
+      @process_name={{@topic.process_name}}
+      @topic_id={{@topic.id}}
     />
   </td>
 </template>;
 
 const processStepPositionHeader = <template>
   <SortableColumn
-    @sortable={{@sortable}}
+    @activeOrder={{@activeOrder}}
+    @ascending={{@ascending}}
+    @changeSort={{@changeSort}}
+    @name="process-step-position"
     @number="true"
     @order="process-step-position"
-    @activeOrder={{@activeOrder}}
-    @changeSort={{@changeSort}}
-    @ascending={{@ascending}}
-    @name="process-step-position"
+    @sortable={{@sortable}}
   />
 </template>;
 
 const processStepPositionCell = <template>
   <td class="process-step-position">
     <ProcessNameLink
-      @topic_id={{@topic.id}}
-      @process_name={{@topic.process_name}}
       @label={{@topic.process_step_position}}
+      @process_name={{@topic.process_name}}
+      @topic_id={{@topic.id}}
     />
   </td>
 </template>;
 
 const processStepNameHeader = <template>
   <SortableColumn
-    @sortable={{@sortable}}
+    @activeOrder={{@activeOrder}}
+    @ascending={{@ascending}}
+    @changeSort={{@changeSort}}
+    @name="process-step-name"
     @number="false"
     @order="process-step-name"
-    @activeOrder={{@activeOrder}}
-    @changeSort={{@changeSort}}
-    @ascending={{@ascending}}
-    @name="process-step-name"
+    @sortable={{@sortable}}
   />
 </template>;
 
 const processStepNameCell = <template>
   <td class="process-step-name">
     <ProcessNameLink
-      @topic_id={{@topic.id}}
-      @process_name={{@topic.process_name}}
       @label={{@topic.process_step_name}}
+      @process_name={{@topic.process_name}}
+      @topic_id={{@topic.id}}
     />
   </td>
 </template>;

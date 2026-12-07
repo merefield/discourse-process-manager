@@ -7,6 +7,12 @@ import loadScript from "discourse/lib/load-script";
 import { i18n } from "discourse-i18n";
 
 export default class ProcessVisualisationComponent extends Component {
+  get title() {
+    return i18n("process_manager.topic_banner.visualisation_title", {
+      process_name: this.model.process_name,
+    });
+  }
+
   ensureD3() {
     return loadScript("/plugins/discourse-process-manager/d3/d3.min.js");
   }
@@ -216,12 +222,6 @@ export default class ProcessVisualisationComponent extends Component {
 
         return sourceY + laneHeight / 4;
       });
-  }
-
-  get title() {
-    return i18n("process_manager.topic_banner.visualisation_title", {
-      process_name: this.model.process_name,
-    });
   }
 
   <template>

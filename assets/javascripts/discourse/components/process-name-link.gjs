@@ -1,8 +1,8 @@
 import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
-import ProcessVisualisationModal from "./process-visualisation-modal";
+import DButton from "discourse/ui-kit/d-button";
+import ProcessVisualisationModal from "./process-visualisation-modal.gjs";
 
 export default class ProcessButtonsComponent extends Component {
   @service modal;

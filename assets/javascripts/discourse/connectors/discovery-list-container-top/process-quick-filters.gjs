@@ -6,11 +6,11 @@ import { action, get, set } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
 import categoryColorVariable from "discourse/helpers/category-color-variable";
-import discourseTags from "discourse/helpers/discourse-tags";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
+import DButton from "discourse/ui-kit/d-button";
+import dDiscourseTags from "discourse/ui-kit/helpers/d-discourse-tags";
 import { i18n } from "discourse-i18n";
 
 const STORAGE_KEY = "process_manager_quick_filters";
@@ -33,67 +33,6 @@ export default class ProcessQuickFiltersConnector extends Component {
     if (typeof document !== "undefined") {
       document.body.classList.remove("process-kanban-view");
     }
-  }
-
-  clearDragState(topicId = null) {
-    const normalizedTopicId = Number(topicId || this.draggedTopicId);
-
-    if (normalizedTopicId) {
-      this.recentlyDraggedTopicId = normalizedTopicId;
-      setTimeout(() => {
-        if (Number(this.recentlyDraggedTopicId) === normalizedTopicId) {
-          this.recentlyDraggedTopicId = null;
-        }
-      }, 150);
-    }
-
-    this.draggedTopicId = null;
-    this.draggedFromPosition = null;
-  }
-
-  sanitizeFilters(filters) {
-    const sanitized = {};
-
-    if (filters?.my_categories === "1") {
-      sanitized.my_categories = "1";
-    }
-
-    if (filters?.overdue === "1") {
-      sanitized.overdue = "1";
-    }
-
-    if (filters?.overdue_days) {
-      sanitized.overdue_days = String(filters.overdue_days);
-    }
-
-    if (filters?.process_step_position) {
-      sanitized.process_step_position = String(filters.process_step_position);
-    }
-
-    if (
-      filters?.process_view === "kanban" ||
-      filters?.process_view === "chart"
-    ) {
-      sanitized.process_view = filters.process_view;
-    }
-
-    if (filters?.chart_weeks) {
-      const normalizedWeeks = this.normalizedChartWeeks(filters.chart_weeks);
-      if (normalizedWeeks) {
-        sanitized.chart_weeks = String(normalizedWeeks);
-      }
-    }
-
-    return sanitized;
-  }
-
-  normalizedChartWeeks(value) {
-    const parsed = Number(value);
-    if (!Number.isInteger(parsed) || parsed < 1) {
-      return null;
-    }
-
-    return Math.min(parsed, 12);
   }
 
   get routeTopicList() {
@@ -125,13 +64,13 @@ export default class ProcessQuickFiltersConnector extends Component {
 
   get currentLocation() {
     // Consume router state so this getter recomputes on in-app transitions.
-    this.router.currentURL;
+    const currentURL = this.router.currentURL;
 
     if (typeof window !== "undefined") {
       return `${window.location.pathname}${window.location.search}`;
     }
 
-    return this.router.currentURL || "";
+    return currentURL || "";
   }
 
   get currentPathname() {
@@ -289,6 +228,130 @@ export default class ProcessQuickFiltersConnector extends Component {
     }, {});
   }
 
+  get kanbanColumns() {
+    const topics = this.getTopicListSafe();
+
+    return this.kanbanSteps.map((step) => {
+      const position = Number(step.position);
+      const stepTopics = topics
+        .filter(
+          (topic) =>
+            Number(
+              get(topic, "process_step_position") ||
+                get(topic, "processStepPosition")
+            ) === position
+        )
+        .map((topic) => ({
+          id: get(topic, "id"),
+          title: get(topic, "title"),
+          process_step_position: Number(
+            get(topic, "process_step_position") ||
+              get(topic, "processStepPosition")
+          ),
+          process_overdue: !!get(topic, "process_overdue"),
+          process_can_act: !!get(topic, "process_can_act"),
+          tags: get(topic, "tags") || [],
+          process_topic_url:
+            get(topic, "url") ||
+            (get(topic, "slug")
+              ? `/t/${get(topic, "slug")}/${get(topic, "id")}`
+              : `/t/${get(topic, "id")}`),
+          is_transitioning:
+            Number(get(topic, "id")) === Number(this.transitionInFlightTopicId),
+          is_dragging: Number(get(topic, "id")) === Number(this.draggedTopicId),
+        }));
+
+      const dropState = this.dropStateForColumn(position);
+      const columnClasses = ["process-kanban__column"];
+
+      if (dropState) {
+        columnClasses.push(`process-kanban__column--${dropState}`);
+      }
+
+      return {
+        ...step,
+        drop_state: dropState,
+        column_class: columnClasses.join(" "),
+        column_style: step.category_color
+          ? categoryColorVariable(step.category_color)
+          : null,
+        topics: stepTopics,
+        topic_count_label: i18n("process_manager.kanban.topic_count", {
+          count: stepTopics.length,
+        }),
+      };
+    });
+  }
+
+  get savedFilters() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  clearDragState(topicId = null) {
+    const normalizedTopicId = Number(topicId || this.draggedTopicId);
+
+    if (normalizedTopicId) {
+      this.recentlyDraggedTopicId = normalizedTopicId;
+      setTimeout(() => {
+        if (Number(this.recentlyDraggedTopicId) === normalizedTopicId) {
+          this.recentlyDraggedTopicId = null;
+        }
+      }, 150);
+    }
+
+    this.draggedTopicId = null;
+    this.draggedFromPosition = null;
+  }
+
+  sanitizeFilters(filters) {
+    const sanitized = {};
+
+    if (filters?.my_categories === "1") {
+      sanitized.my_categories = "1";
+    }
+
+    if (filters?.overdue === "1") {
+      sanitized.overdue = "1";
+    }
+
+    if (filters?.overdue_days) {
+      sanitized.overdue_days = String(filters.overdue_days);
+    }
+
+    if (filters?.process_step_position) {
+      sanitized.process_step_position = String(filters.process_step_position);
+    }
+
+    if (
+      filters?.process_view === "kanban" ||
+      filters?.process_view === "chart"
+    ) {
+      sanitized.process_view = filters.process_view;
+    }
+
+    if (filters?.chart_weeks) {
+      const normalizedWeeks = this.normalizedChartWeeks(filters.chart_weeks);
+      if (normalizedWeeks) {
+        sanitized.chart_weeks = String(normalizedWeeks);
+      }
+    }
+
+    return sanitized;
+  }
+
+  normalizedChartWeeks(value) {
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed) || parsed < 1) {
+      return null;
+    }
+
+    return Math.min(parsed, 12);
+  }
+
   optionSlugForTransition(fromPosition, toPosition) {
     return this.kanbanTransitionMap.get(`${fromPosition}:${toPosition}`);
   }
@@ -346,61 +409,6 @@ export default class ProcessQuickFiltersConnector extends Component {
     }
   }
 
-  get kanbanColumns() {
-    const topics = this.getTopicListSafe();
-
-    return this.kanbanSteps.map((step) => {
-      const position = Number(step.position);
-      const stepTopics = topics
-        .filter(
-          (topic) =>
-            Number(
-              get(topic, "process_step_position") ||
-                get(topic, "processStepPosition")
-            ) === position
-        )
-        .map((topic) => ({
-          id: get(topic, "id"),
-          title: get(topic, "title"),
-          process_step_position: Number(
-            get(topic, "process_step_position") ||
-              get(topic, "processStepPosition")
-          ),
-          process_overdue: !!get(topic, "process_overdue"),
-          process_can_act: !!get(topic, "process_can_act"),
-          tags: get(topic, "tags") || [],
-          process_topic_url:
-            get(topic, "url") ||
-            (get(topic, "slug")
-              ? `/t/${get(topic, "slug")}/${get(topic, "id")}`
-              : `/t/${get(topic, "id")}`),
-          is_transitioning:
-            Number(get(topic, "id")) === Number(this.transitionInFlightTopicId),
-          is_dragging: Number(get(topic, "id")) === Number(this.draggedTopicId),
-        }));
-
-      const dropState = this.dropStateForColumn(position);
-      const columnClasses = ["process-kanban__column"];
-
-      if (dropState) {
-        columnClasses.push(`process-kanban__column--${dropState}`);
-      }
-
-      return {
-        ...step,
-        drop_state: dropState,
-        column_class: columnClasses.join(" "),
-        column_style: step.category_color
-          ? categoryColorVariable(step.category_color)
-          : null,
-        topics: stepTopics,
-        topic_count_label: i18n("process_manager.kanban.topic_count", {
-          count: stepTopics.length,
-        }),
-      };
-    });
-  }
-
   @action
   initializeFilters() {
     const params = this.currentSearchParams;
@@ -430,14 +438,6 @@ export default class ProcessQuickFiltersConnector extends Component {
     }
 
     this.navigateWithFilters(savedFilters);
-  }
-
-  get savedFilters() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    } catch {
-      return {};
-    }
   }
 
   persistFilters(filters) {
@@ -842,9 +842,9 @@ export default class ProcessQuickFiltersConnector extends Component {
       >
         {{#if this.showProcessViewSelector}}
           <select
+            aria-label={{i18n "process_manager.quick_filters.view_label"}}
             class="process-quick-filters__view-select"
             value={{this.currentProcessView}}
-            aria-label={{i18n "process_manager.quick_filters.view_label"}}
             {{on "change" this.changeProcessView}}
           >
             <option value="list">
@@ -864,9 +864,9 @@ export default class ProcessQuickFiltersConnector extends Component {
         {{/if}}
         {{#if this.isChartView}}
           <select
+            aria-label={{i18n "process_manager.charts.weeks_label"}}
             class="process-quick-filters__chart-weeks-select"
             value={{this.chartWeeksValue}}
-            aria-label={{i18n "process_manager.charts.weeks_label"}}
             {{on "change" this.changeChartWeeks}}
           >
             {{#each this.chartWeekOptions as |weeks|}}
@@ -884,8 +884,8 @@ export default class ProcessQuickFiltersConnector extends Component {
               "process-quick-filters__my-categories btn-primary"
               "process-quick-filters__my-categories btn-default"
             }}
-            @label="process_manager.quick_filters.my_categories"
             @action={{this.toggleMyCategories}}
+            @label="process_manager.quick_filters.my_categories"
           />
           <DButton
             class={{if
@@ -893,17 +893,17 @@ export default class ProcessQuickFiltersConnector extends Component {
               "process-quick-filters__overdue btn-primary"
               "process-quick-filters__overdue btn-default"
             }}
-            @label="process_manager.quick_filters.overdue"
             @action={{this.toggleOverdue}}
+            @label="process_manager.quick_filters.overdue"
           />
           <input
             class="process-quick-filters__step-input"
-            type="number"
             min="1"
-            value={{this.stepPosition}}
             placeholder={{i18n
               "process_manager.quick_filters.step_placeholder"
             }}
+            type="number"
+            value={{this.stepPosition}}
             {{on "input" this.updateStepPosition}}
           />
           <DButton
@@ -912,14 +912,14 @@ export default class ProcessQuickFiltersConnector extends Component {
               "process-quick-filters__apply-step btn-primary"
               "process-quick-filters__apply-step btn-default"
             }}
-            @label="process_manager.quick_filters.apply_step"
             @action={{this.applyStepFilter}}
+            @label="process_manager.quick_filters.apply_step"
           />
         {{/unless}}
         <DButton
           class="process-quick-filters__clear btn-default"
-          @label="process_manager.quick_filters.clear"
           @action={{this.clearFilters}}
+          @label="process_manager.quick_filters.clear"
         />
 
         {{#if this.shouldRenderKanbanBoard}}
@@ -953,8 +953,8 @@ export default class ProcessQuickFiltersConnector extends Component {
               {{#each this.kanbanColumns key="position" as |column|}}
                 <section
                   class={{column.column_class}}
-                  style={{column.column_style}}
                   data-process-step-position={{column.position}}
+                  style={{column.column_style}}
                   {{on "dragover" (fn this.columnDragOver column)}}
                   {{on "drop" (fn this.columnDrop column)}}
                 >
@@ -1008,7 +1008,7 @@ export default class ProcessQuickFiltersConnector extends Component {
                           </span>
                           {{#if this.showKanbanTags}}
                             {{#if topic.tags.length}}
-                              {{discourseTags
+                              {{dDiscourseTags
                                 null
                                 tags=topic.tags
                                 style="box"
