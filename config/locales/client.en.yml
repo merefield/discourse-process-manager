@@ -127,6 +127,9 @@ en:
       site_settings:
         categories:
           process_manager: "Process Manager"
+        process_manager_ai_model_type:
+          language_model: "Language model"
+          decision_model: "Decision model"
       process_manager:
         title: "Process Manager"
         processes:

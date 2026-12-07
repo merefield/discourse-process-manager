@@ -60,7 +60,7 @@ If you are new to the terminology, see:
 
 - `process_manager_enabled`: enables/disables Process Manager behavior.
 - `process_manager_overdue_days_default`: default overdue threshold in days; `0` disables overdue by default.
-- `process_manager_ai_model`: model used for all AI-enabled workflow steps on the site.
+- `process_manager_ai_model_type`: choose whether all AI-enabled workflow steps use a language model or a decision model.
 - `process_manager_openai_api_key`: API key for GPT models, including GPT-6 Luna.
 - `process_manager_typesafe_api_key`: TypeSafe API key for Jev.
 - `process_manager_ai_prompt_system`: additional instructions for all AI-enabled workflow steps.
@@ -153,7 +153,7 @@ The plugin schedules and runs the following jobs:
 
 ### AI actions
 
-Choose a model in `process_manager_ai_model` and enter its provider’s API key. Select `jev-latest` for TypeSafe Jev, `gpt-6-luna` for OpenAI Decisions, or one of the other GPT models for OpenAI Chat Completions. The default is `gpt-4o-mini`.
+Choose **Language model** or **Decision model** in `process_manager_ai_model_type`, then choose the provider and one of its models. The default is **Language model → OpenAI → `gpt-4o-mini`**. Decision models are available from OpenAI (`gpt-6-luna`) and TypeSafe (`jev-latest`). Enter the selected provider’s API key.
 
 Enable AI on a step and write a prompt. Use `{{options}}` for the available option slugs and `{{topic}}` for the text of the topic’s first post. Process Manager sends the expanded prompt to the selected provider.
 

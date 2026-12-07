@@ -51,7 +51,6 @@ describe ProcessManager::AiActions do
   let(:prompt) { "Choose from accept, reject. Topic: #{first_post.raw}" }
   let(:openai_decisions_url) { "https://api.openai.com/v1/decisions" }
   let(:jev_url) { "https://api.typesafe.ai/v1/systemone" }
-  let(:chat_url) { "https://api.openai.com/v1/chat/completions" }
 
   before do
     SiteSetting.process_manager_openai_api_key = "test-openai-key"
@@ -60,59 +59,50 @@ describe ProcessManager::AiActions do
   end
 
   describe "#transition_all" do
-    it "uses a constrained option with the default language model" do
+    def use_decision_provider(provider)
+      SiteSetting.process_manager_ai_model_type = "decision_model"
+      SiteSetting.process_manager_ai_decision_model_provider = provider
+    end
+
+    it "uses a structured response for a current OpenAI language model" do
+      SiteSetting.process_manager_ai_openai_language_model = "gpt-6.2-sol"
+
       request =
-        stub_request(:post, chat_url).with(
+        stub_request(:post, "https://api.openai.com/v1/responses").with(
           headers: {
             "Authorization" => "Bearer test-openai-key",
           },
-          body:
-            hash_including(
-              model: "gpt-4o-mini",
-              messages: [
-                {
-                  role: "system",
-                  content:
-                    "Evaluate the food.\n\nChoose the best available workflow option according to the step prompt.",
-                },
-                { role: "user", content: prompt },
-              ],
-              tool_choice: {
-                type: "function",
-                function: {
-                  name: "workflow_option",
-                },
-              },
-              parallel_tool_calls: false,
-              tools: [
-                {
-                  type: "function",
-                  function: {
-                    name: "workflow_option",
-                    description: "Select the workflow option to apply.",
-                    strict: true,
-                    parameters: {
-                      type: "object",
-                      properties: {
-                        option: {
-                          type: "string",
-                          enum: %w[accept reject],
-                        },
-                      },
-                      required: ["option"],
-                      additionalProperties: false,
+          body: {
+            model: "gpt-6.2-sol",
+            instructions:
+              "Evaluate the food.\n\nChoose the best available workflow option according to the step prompt.",
+            input: prompt,
+            store: false,
+            text: {
+              format: {
+                type: "json_schema",
+                name: "workflow_option",
+                strict: true,
+                schema: {
+                  type: "object",
+                  properties: {
+                    option: {
+                      type: "string",
+                      enum: %w[accept reject],
                     },
                   },
+                  required: ["option"],
+                  additionalProperties: false,
                 },
-              ],
-            ),
-        ).to_return(
-          headers: {
-            "Content-Type" => "application/json",
+              },
+            },
           },
+        ).to_return(
           body: {
-            choices: [
-              { message: { tool_calls: [{ function: { arguments: '{"option":"accept"}' } }] } },
+            status: "completed",
+            output: [
+              { type: "reasoning" },
+              { type: "message", content: [{ type: "output_text", text: '{"option":"reject"}' }] },
             ],
           }.to_json,
         )
@@ -120,11 +110,11 @@ describe ProcessManager::AiActions do
       described_class.new.transition_all
 
       expect(request).to have_been_requested.once
-      expect(process_state.reload.process_step).to eq(accept_step)
+      expect(process_state.reload.process_step).to eq(reject_step)
     end
 
     it "uses Jev's selected option even when confidence is low" do
-      SiteSetting.process_manager_ai_model = "jev-latest"
+      use_decision_provider("TypeSafe")
 
       request =
         stub_request(:post, jev_url).with(
@@ -165,7 +155,7 @@ describe ProcessManager::AiActions do
     end
 
     it "uses OpenAI Decisions to choose between valid paths only" do
-      SiteSetting.process_manager_ai_model = "gpt-6-luna"
+      use_decision_provider("OpenAI")
       Fabricate(
         :process_step_option,
         process_step_id: start_step.id,
@@ -209,7 +199,7 @@ describe ProcessManager::AiActions do
     end
 
     it "takes the only valid path without requesting a model decision" do
-      SiteSetting.process_manager_ai_model = "gpt-6-luna"
+      use_decision_provider("OpenAI")
       reject_path.update!(target_process_step_id: start_step.id)
 
       described_class.new.transition_all
@@ -219,7 +209,7 @@ describe ProcessManager::AiActions do
     end
 
     it "rejects a response that names an option outside the workflow" do
-      SiteSetting.process_manager_ai_model = "jev-latest"
+      use_decision_provider("TypeSafe")
       stub_request(:post, jev_url).to_return(
         body: {
           answers: {
@@ -237,7 +227,7 @@ describe ProcessManager::AiActions do
     end
 
     it "keeps processing other topics after a provider error" do
-      SiteSetting.process_manager_ai_model = "gpt-6-luna"
+      use_decision_provider("OpenAI")
       next_topic = Fabricate(:topic, category_id: start_step.category_id)
       Fabricate(:post, topic: next_topic)
       next_state =
@@ -260,7 +250,7 @@ describe ProcessManager::AiActions do
     end
 
     it "ignores a decision for a step the topic already left" do
-      SiteSetting.process_manager_ai_model = "jev-latest"
+      use_decision_provider("TypeSafe")
       Fabricate(
         :process_step_option,
         process_step_id: reject_step.id,

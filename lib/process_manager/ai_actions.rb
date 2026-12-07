@@ -2,8 +2,6 @@
 
 module ProcessManager
   class AiActions
-    JEV_MODEL = "jev-latest"
-    OPENAI_DECISIONS_MODEL = "gpt-6-luna"
     QUESTION_NAME = "workflow_option"
     SELECTION_INSTRUCTION =
       "Choose the best available workflow option according to the step prompt."
@@ -66,17 +64,27 @@ module ProcessManager
     end
 
     def select_option(prompt, options)
-      model = SiteSetting.process_manager_ai_model
       system_prompt = SiteSetting.process_manager_ai_prompt_system
       instructions = [system_prompt.presence, SELECTION_INSTRUCTION].compact.join("\n\n")
-      choice =
-        case model
-        when JEV_MODEL
-          jev_choice(prompt, instructions, options)
-        when OPENAI_DECISIONS_MODEL
-          openai_decision(prompt, instructions, options)
+      model_type = SiteSetting.process_manager_ai_model_type
+      provider =
+        if model_type == "language_model"
+          SiteSetting.process_manager_ai_language_model_provider
         else
-          chat_choice(model, prompt, instructions, options.keys)
+          SiteSetting.process_manager_ai_decision_model_provider
+        end
+
+      choice =
+        case [model_type, provider]
+        when %w[language_model OpenAI]
+          model = SiteSetting.process_manager_ai_openai_language_model
+          openai_language_choice(model, prompt, instructions, options.keys)
+        when %w[decision_model OpenAI]
+          model = SiteSetting.process_manager_ai_openai_decision_model
+          openai_decision(model, prompt, instructions, options)
+        when %w[decision_model TypeSafe]
+          model = SiteSetting.process_manager_ai_typesafe_decision_model
+          typesafe_decision(model, prompt, instructions, options)
         end
 
       return choice if options.key?(choice)
@@ -88,12 +96,12 @@ module ProcessManager
       nil
     end
 
-    def jev_choice(prompt, instructions, options)
+    def typesafe_decision(model, prompt, instructions, options)
       response =
         post_json(
           "https://api.typesafe.ai/v1/systemone",
           SiteSetting.process_manager_typesafe_api_key,
-          model: JEV_MODEL,
+          model:,
           state: prompt,
           questions: {
             QUESTION_NAME => {
@@ -107,12 +115,12 @@ module ProcessManager
       response&.dig("answers", QUESTION_NAME, "choice")
     end
 
-    def openai_decision(prompt, instructions, options)
+    def openai_decision(model, prompt, instructions, options)
       response =
         post_json(
           "https://api.openai.com/v1/decisions",
           SiteSetting.process_manager_openai_api_key,
-          model: OPENAI_DECISIONS_MODEL,
+          model:,
           input: prompt,
           questions: [
             {
@@ -127,47 +135,50 @@ module ProcessManager
       response&.dig("answers", 0, "choice")
     end
 
-    def chat_choice(model, prompt, instructions, options)
-      function = {
-        name: QUESTION_NAME,
-        description: "Select the workflow option to apply.",
-        strict: true,
-        parameters: {
-          type: "object",
-          properties: {
-            option: {
-              type: "string",
-              enum: options,
-            },
-          },
-          required: ["option"],
-          additionalProperties: false,
-        },
-      }
-
+    def openai_language_choice(model, prompt, instructions, options)
       response =
         post_json(
-          "https://api.openai.com/v1/chat/completions",
+          "https://api.openai.com/v1/responses",
           SiteSetting.process_manager_openai_api_key,
           model:,
-          messages: [{ role: "system", content: instructions }, { role: "user", content: prompt }],
-          tools: [{ type: "function", function: }],
-          tool_choice: {
-            type: "function",
-            function: {
+          instructions:,
+          input: prompt,
+          store: false,
+          timeout: 120,
+          text: {
+            format: {
+              type: "json_schema",
               name: QUESTION_NAME,
+              strict: true,
+              schema: option_schema(options),
             },
           },
-          parallel_tool_calls: false,
-          temperature: 0,
         )
 
-      arguments = response&.dig("choices", 0, "message", "tool_calls", 0, "function", "arguments")
-      result = JSON.parse(arguments) if arguments.is_a?(String)
+      return unless response&.dig("status") == "completed"
+
+      message = response.fetch("output", []).find { |item| item["type"] == "message" }
+      content = message&.fetch("content", [])&.find { |item| item["type"] == "output_text" }
+      text = content&.dig("text")
+      result = JSON.parse(text) if text.is_a?(String)
       result["option"] if result.is_a?(Hash)
     end
 
-    def post_json(url, api_key, payload)
+    def option_schema(options)
+      {
+        type: "object",
+        properties: {
+          option: {
+            type: "string",
+            enum: options,
+          },
+        },
+        required: ["option"],
+        additionalProperties: false,
+      }
+    end
+
+    def post_json(url, api_key, timeout: 30, **payload)
       return if api_key.blank?
 
       response =
@@ -175,7 +186,7 @@ module ProcessManager
           request.headers["Authorization"] = "Bearer #{api_key}"
           request.headers["Content-Type"] = "application/json"
           request.options.open_timeout = 5
-          request.options.timeout = 30
+          request.options.timeout = timeout
           request.body = payload.to_json
         end
 
