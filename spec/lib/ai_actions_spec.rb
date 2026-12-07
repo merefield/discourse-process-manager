@@ -198,13 +198,26 @@ describe ProcessManager::AiActions do
       expect(process_state.reload.process_step).to eq(reject_step)
     end
 
-    it "takes the only valid path without requesting a model decision" do
+    it "takes the only valid path without a prompt or a first post" do
       use_decision_provider("OpenAI")
+      start_step.update!(ai_prompt: "")
       reject_path.update!(target_process_step_id: start_step.id)
+      topic_without_post = Fabricate(:topic, category_id: start_step.category_id)
+      process_state.update!(topic_id: topic_without_post.id)
 
       described_class.new.transition_all
 
       expect(process_state.reload.process_step).to eq(accept_step)
+      expect(a_request(:post, openai_decisions_url)).not_to have_been_made
+    end
+
+    it "requires a prompt to choose between multiple paths" do
+      use_decision_provider("OpenAI")
+      start_step.update!(ai_prompt: "")
+
+      expect { described_class.new.transition_all }.not_to change {
+        process_state.reload.process_step_id
+      }
       expect(a_request(:post, openai_decisions_url)).not_to have_been_made
     end
 

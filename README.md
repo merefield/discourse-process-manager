@@ -155,7 +155,9 @@ The plugin schedules and runs the following jobs:
 
 Choose **Language model** or **Decision model** in `process_manager_ai_model_type`, then choose the provider and one of its models. The default is **Language model → OpenAI → `gpt-4o-mini`**. Decision models are available from OpenAI (`gpt-6-luna`) and TypeSafe (`jev-latest`). Enter the selected provider’s API key.
 
-Enable AI on a step and write a prompt. Use `{{options}}` for the available option slugs and `{{topic}}` for the text of the topic’s first post. Process Manager sends the expanded prompt to the selected provider.
+On upgrade, the new model selector starts with these defaults.
+
+Enable AI on a step. When the step has multiple valid paths, write a prompt. Use `{{options}}` for the available option slugs and `{{topic}}` for the text of the topic’s first post. Process Manager sends the expanded prompt to the selected provider.
 
 For example, `Choose from {{options}}. Choose accept if the topic says the food is delicious. Otherwise choose reject. Topic: {{topic}}`
 

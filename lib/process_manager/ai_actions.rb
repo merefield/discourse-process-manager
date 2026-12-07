@@ -23,7 +23,7 @@ module ProcessManager
     def ai_transition(process_state)
       step = process_state.process_step
       topic = process_state.topic
-      return unless step&.ai_enabled? && step.ai_prompt.present? && topic&.first_post
+      return unless step&.ai_enabled? && topic
 
       options = transition_options(process_state, step)
       return if options.empty?
@@ -31,11 +31,14 @@ module ProcessManager
       if options.one?
         choice = options.keys.first
       else
+        first_post = topic.first_post
+        return unless step.ai_prompt.present? && first_post
+
         prompt =
           step
             .ai_prompt
             .gsub(/\{\{(options|topic)\}\}/) do
-              Regexp.last_match(1) == "options" ? options.keys.join(", ") : topic.first_post.raw
+              Regexp.last_match(1) == "options" ? options.keys.join(", ") : first_post.raw
             end
         choice = select_option(prompt, options)
       end
