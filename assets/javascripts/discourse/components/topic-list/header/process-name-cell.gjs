@@ -2,13 +2,13 @@ import SortableColumn from "discourse/components/topic-list/header/sortable-colu
 
 const ProcessNameCell = <template>
   <SortableColumn
-    @sortable={{@sortable}}
+    @activeOrder={{@activeOrder}}
+    @ascending={{@ascending}}
+    @changeSort={{@changeSort}}
+    @name="process-name"
     @number="false"
     @order="process-name"
-    @activeOrder={{@activeOrder}}
-    @changeSort={{@changeSort}}
-    @ascending={{@ascending}}
-    @name="process-name"
+    @sortable={{@sortable}}
   />
 </template>;
 

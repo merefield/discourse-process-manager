@@ -1,4 +1,3 @@
-
 # frozen_string_literal: true
 # rubocop:disable Discourse/NoAddReferenceOrAliasesActiveRecordMigration
 class CreateWorkflowStats < ActiveRecord::Migration[7.2]

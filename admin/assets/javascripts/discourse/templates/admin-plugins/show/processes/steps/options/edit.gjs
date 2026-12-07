@@ -1,10 +1,10 @@
-import ProcessStepOptionListEditor from "../../../../../../components/process-step-option-list-editor";
+import ProcessStepOptionListEditor from "../../../../../../components/process-step-option-list-editor.gjs";
 
 export default <template>
   <ProcessStepOptionListEditor
     @currentProcessStepOption={{@controller.model}}
+    @processOptions={{@controller.processOptions}}
     @processStep={{@controller.processStep}}
     @processSteps={{@controller.processSteps}}
-    @processOptions={{@controller.processOptions}}
   />
 </template>

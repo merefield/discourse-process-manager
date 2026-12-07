@@ -1,4 +1,4 @@
-import ProcessStepListEditor from "../../../../../components/process-step-list-editor";
+import ProcessStepListEditor from "../../../../../components/process-step-list-editor.gjs";
 
 export default <template>
   <ProcessStepListEditor

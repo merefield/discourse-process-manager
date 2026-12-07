@@ -6,14 +6,14 @@ import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
-import DPageSubheader from "discourse/components/d-page-subheader";
-import concatClass from "discourse/helpers/concat-class";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { bind } from "discourse/lib/decorators";
+import DButton from "discourse/ui-kit/d-button";
+import DPageSubheader from "discourse/ui-kit/d-page-subheader";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
-import ProcessLinkButton from "./process-link-button";
-import ProcessStepOptionEditor from "./process-step-option-editor";
+import ProcessLinkButton from "./process-link-button.gjs";
+import ProcessStepOptionEditor from "./process-step-option-editor.gjs";
 
 export default class ProcessStepOptionsListEditor extends Component {
   @service store;
@@ -156,17 +156,17 @@ export default class ProcessStepOptionsListEditor extends Component {
       {{#if this.currentProcessStepOption}}
         <ProcessStepOptionEditor
           @currentProcessStepOption={{this.currentProcessStepOption}}
+          @processOptions={{@processOptions}}
           @processStep={{@processStep}}
           @processSteps={{@processSteps}}
-          @processOptions={{@processOptions}}
         />
       {{else}}
         <DPageSubheader
-          @titleLabel={{i18n
-            "admin.process_manager.processes.steps.options.title"
-          }}
           @descriptionLabel={{i18n
             "admin.process_manager.processes.steps.options.list_description"
+          }}
+          @titleLabel={{i18n
+            "admin.process_manager.processes.steps.options.title"
           }}
         />
 
@@ -189,10 +189,10 @@ export default class ProcessStepOptionsListEditor extends Component {
             <tbody>
               {{#each this.processStepOptions as |stepOption|}}
                 <tr
-                  data-process-step-option-id={{stepOption.id}}
-                  class={{concatClass
+                  class={{dConcatClass
                     "process-step-option-list__row d-admin-row__content"
                   }}
+                  data-process-step-option-id={{stepOption.id}}
                 >
                   <td class="d-admin-row__overview">
                     <div class="process-step-option-list__position">
@@ -247,13 +247,13 @@ export default class ProcessStepOptionsListEditor extends Component {
                       />
                     {{/unless}}
                     <LinkTo
-                      @route="adminPlugins.show.processes.steps.options.edit"
+                      class="btn btn-text btn-small"
                       @models={{array
                         @processStep.process_id
                         @processStep.id
                         stepOption
                       }}
-                      class="btn btn-text btn-small"
+                      @route="adminPlugins.show.processes.steps.options.edit"
                     >{{i18n "admin.process_manager.processes.edit"}}
                     </LinkTo>
                   </td>
@@ -263,9 +263,9 @@ export default class ProcessStepOptionsListEditor extends Component {
           </table>
         {{/if}}
         <ProcessLinkButton
-          @route="adminPlugins.show.processes.steps.options.new"
           @label="admin.process_manager.processes.steps.options.new"
           @model={{@processStep}}
+          @route="adminPlugins.show.processes.steps.options.new"
         />
       {{/if}}
     </section>

@@ -6,11 +6,11 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { later } from "@ember/runloop";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import DropdownSelectBox from "discourse/select-kit/components/dropdown-select-box";
+import DButton from "discourse/ui-kit/d-button";
 import I18n, { i18n } from "discourse-i18n";
-import ProcessBackButton from "./process-back-button";
+import ProcessBackButton from "./process-back-button.gjs";
 
 export default class ProcessStepOptionEditor extends Component {
   @service router;
@@ -20,6 +20,14 @@ export default class ProcessStepOptionEditor extends Component {
   @tracked isSaving = false;
   @tracked editingModel = null;
   @tracked showDelete = false;
+
+  get availableSteps() {
+    const steps = this.args.processSteps || [];
+    const filteredSteps = steps
+      .map(({ id, name, description }) => ({ id, name, description }))
+      .filter((step) => step.id !== this.args.processStep.id);
+    return filteredSteps;
+  }
 
   @action
   updateModel() {
@@ -85,18 +93,10 @@ export default class ProcessStepOptionEditor extends Component {
     });
   }
 
-  get availableSteps() {
-    const steps = this.args.processSteps || [];
-    const filteredSteps = steps
-      .map(({ id, name, description }) => ({ id, name, description }))
-      .filter((step) => step.id !== this.args.processStep.id);
-    return filteredSteps;
-  }
-
   <template>
     <ProcessBackButton
-      @route="adminPlugins.show.processes.steps.edit"
       @model={{@currentProcessStepOption.process_step_id}}
+      @route="adminPlugins.show.processes.steps.edit"
     />
     {{#if @currentProcessStepOption.id}}
       <h2>{{I18n.t
@@ -116,13 +116,13 @@ export default class ProcessStepOptionEditor extends Component {
       <div class="control-group">
         <label>{{I18n.t "admin.process_manager.processes.name"}}</label>
         <DropdownSelectBox
-          @value={{this.editingModel.process_option_id}}
           @content={{@processOptions}}
           @onChange={{fn (mut this.editingModel.process_option_id)}}
           @options={{hash
             disabled=this.editingModel.system
             none="admin.process_manager.processes.steps.options.select_an_option"
           }}
+          @value={{this.editingModel.process_option_id}}
         />
       </div>
       <div class="control-group">
@@ -130,13 +130,13 @@ export default class ProcessStepOptionEditor extends Component {
             "admin.process_manager.processes.steps.options.target_step"
           }}</label>
         <DropdownSelectBox
-          @value={{this.editingModel.target_process_step_id}}
           @content={{this.availableSteps}}
           @onChange={{fn (mut this.editingModel.target_process_step_id)}}
           @options={{hash
             disabled=this.editingModel.system
             none="admin.process_manager.processes.steps.options.no_target_step"
           }}
+          @value={{this.editingModel.target_process_step_id}}
         />
       </div>
       <div class="control-group process-editor__action_panel">
@@ -147,8 +147,8 @@ export default class ProcessStepOptionEditor extends Component {
         >{{I18n.t "admin.process_manager.processes.save"}}</DButton>
         {{#if this.showDelete}}
           <DButton
-            @action={{this.delete}}
             class="btn-danger process-editor__delete"
+            @action={{this.delete}}
           >
             {{I18n.t "admin.process_manager.processes.delete"}}
           </DButton>

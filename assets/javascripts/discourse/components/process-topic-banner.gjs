@@ -1,24 +1,14 @@
 import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
 import bodyClass from "discourse/helpers/body-class";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import ProcessButtons from "./process-buttons";
-import ProcessVisualisationModal from "./process-visualisation-modal";
+import ProcessButtons from "./process-buttons.gjs";
+import ProcessVisualisationModal from "./process-visualisation-modal.gjs";
 
 export default class ProcessButtonsComponent extends Component {
   @service modal;
-
-  @action
-  showVisualisationModal() {
-    this.modal.show(ProcessVisualisationModal, {
-      model: {
-        topic_id: this.args.topic_id,
-        process_name: this.args.process_name,
-      },
-    });
-  }
 
   get stepAgeLabel() {
     if (!this.args.process_step_entered_at) {
@@ -35,6 +25,16 @@ export default class ProcessButtonsComponent extends Component {
 
     return i18n("process_manager.topic_banner.step_age_days", {
       count: elapsedDays,
+    });
+  }
+
+  @action
+  showVisualisationModal() {
+    this.modal.show(ProcessVisualisationModal, {
+      model: {
+        topic_id: this.args.topic_id,
+        process_name: this.args.process_name,
+      },
     });
   }
 
@@ -68,10 +68,10 @@ export default class ProcessButtonsComponent extends Component {
           <div class="process-banner-section process-step-actions">
             {{#if @process_step_actions}}
               <ProcessButtons
-                @process_step_actions={{@process_step_actions}}
-                @process_can_act={{@process_can_act}}
-                @topic_id={{@topic_id}}
                 @category_id={{@category_id}}
+                @process_can_act={{@process_can_act}}
+                @process_step_actions={{@process_step_actions}}
+                @topic_id={{@topic_id}}
               />
             {{/if}}
             {{#unless @process_can_act}}
@@ -83,8 +83,8 @@ export default class ProcessButtonsComponent extends Component {
           <div class="process-action-button">
             <DButton
               class="btn-primary"
-              @icon="right-left"
               @action={{this.showVisualisationModal}}
+              @icon="right-left"
               @label="process_manager.topic_banner.visualisation_button"
             />
           </div>

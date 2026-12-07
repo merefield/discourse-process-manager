@@ -8,16 +8,16 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { later } from "@ember/runloop";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
-import Textarea from "discourse/components/d-textarea";
-import DToggleSwitch from "discourse/components/d-toggle-switch";
 import withEventValue from "discourse/helpers/with-event-value";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
 import not from "discourse/truth-helpers/helpers/not";
+import DButton from "discourse/ui-kit/d-button";
+import DTextarea from "discourse/ui-kit/d-textarea";
+import DToggleSwitch from "discourse/ui-kit/d-toggle-switch";
 import I18n, { i18n } from "discourse-i18n";
-import ProcessBackButton from "./process-back-button";
-import ProcessStepOptionListEditor from "./process-step-option-list-editor";
+import ProcessBackButton from "./process-back-button.gjs";
+import ProcessStepOptionListEditor from "./process-step-option-list-editor.gjs";
 
 export default class ProcessStepEditor extends Component {
   @service router;
@@ -27,6 +27,10 @@ export default class ProcessStepEditor extends Component {
   @tracked isSaving = false;
   @tracked editingModel = null;
   @tracked showDelete = false;
+
+  get showStepOptions() {
+    return this.args.currentProcessStep.id > 0;
+  }
 
   @action
   updateModel() {
@@ -121,14 +125,10 @@ export default class ProcessStepEditor extends Component {
     }
   }
 
-  get showStepOptions() {
-    return this.args.currentProcessStep.id > 0;
-  }
-
   <template>
     <ProcessBackButton
-      @route="adminPlugins.show.processes.edit"
       @model={{@currentProcessStep.process_id}}
+      @route="adminPlugins.show.processes.edit"
     />
     {{#if @currentProcessStep.id}}
       <h2>{{I18n.t
@@ -149,9 +149,9 @@ export default class ProcessStepEditor extends Component {
         <label>{{I18n.t "admin.process_manager.processes.name"}}</label>
         <Input
           class="process-editor__name"
+          disabled={{this.editingModel.system}}
           @type="text"
           @value={{this.editingModel.name}}
-          disabled={{this.editingModel.system}}
         />
       </div>
       <div class="control-group">
@@ -159,18 +159,18 @@ export default class ProcessStepEditor extends Component {
             "admin.process_manager.processes.steps.category"
           }}</label>
         <CategoryChooser
-          @value={{this.editingModel.category_id}}
-          @onChangeCategory={{fn (mut this.editingModel.category_id)}}
           disabled={{this.editingModel.system}}
+          @onChangeCategory={{fn (mut this.editingModel.category_id)}}
+          @value={{this.editingModel.category_id}}
         />
       </div>
       <div class="control-group">
         <label>{{I18n.t "admin.process_manager.processes.description"}}</label>
-        <Textarea
+        <DTextarea
           class="process-editor__description"
+          disabled={{this.editingModel.system}}
           @input={{withEventValue (fn (mut this.editingModel.description))}}
           @value={{this.editingModel.description}}
-          disabled={{this.editingModel.system}}
         />
       </div>
       <div class="control-group">
@@ -179,10 +179,10 @@ export default class ProcessStepEditor extends Component {
           }}</label>
         <Input
           class="process-step-editor__overdue-days"
-          @type="number"
-          min="0"
-          @value={{this.editingModel.overdue_days}}
           disabled={{this.editingModel.system}}
+          min="0"
+          @type="number"
+          @value={{this.editingModel.overdue_days}}
         />
         <p>{{i18n
             "admin.process_manager.processes.steps.overdue_days_help"
@@ -191,8 +191,8 @@ export default class ProcessStepEditor extends Component {
       <div class="control-group">
         <DToggleSwitch
           class="process-editor__enabled"
-          @state={{this.editingModel.ai_enabled}}
           @label="admin.process_manager.processes.steps.ai_enabled"
+          @state={{this.editingModel.ai_enabled}}
           {{on "click" this.toggleAiEnabled}}
         />
       </div>
@@ -200,21 +200,21 @@ export default class ProcessStepEditor extends Component {
         <label>{{I18n.t
             "admin.process_manager.processes.steps.ai_prompt"
           }}</label>
-        <Textarea
+        <DTextarea
           class="process-editor__ai_prompt"
+          disabled={{not this.editingModel.ai_enabled}}
           @input={{withEventValue (fn (mut this.editingModel.ai_prompt))}}
           @value={{this.editingModel.ai_prompt}}
-          disabled={{not this.editingModel.ai_enabled}}
         />
       </div>
       {{#if this.showStepOptions}}
         <div class="control-group">
           <ProcessStepOptionListEditor
             class="process-editor__steps_options"
-            @processStep={{@currentProcessStep}}
-            @processSteps={{@processSteps}}
             @disabled={{this.editingModel.system}}
             @onChange={{this.stepOptionsChanged}}
+            @processStep={{@currentProcessStep}}
+            @processSteps={{@processSteps}}
           />
         </div>
       {{/if}}
@@ -226,8 +226,8 @@ export default class ProcessStepEditor extends Component {
         >{{I18n.t "admin.process_manager.processes.save"}}</DButton>
         {{#if this.showDelete}}
           <DButton
-            @action={{this.delete}}
             class="btn-danger process-editor__delete"
+            @action={{this.delete}}
           >
             {{I18n.t "admin.process_manager.processes.delete"}}
           </DButton>

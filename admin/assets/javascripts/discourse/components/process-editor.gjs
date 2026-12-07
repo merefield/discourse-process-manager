@@ -9,15 +9,15 @@ import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { later } from "@ember/runloop";
 import { service } from "@ember/service";
 import BackButton from "discourse/components/back-button";
-import DBreadcrumbsItem from "discourse/components/d-breadcrumbs-item";
-import DButton from "discourse/components/d-button";
-import Textarea from "discourse/components/d-textarea";
-import DToggleSwitch from "discourse/components/d-toggle-switch";
 import withEventValue from "discourse/helpers/with-event-value";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import DBreadcrumbsItem from "discourse/ui-kit/d-breadcrumbs-item";
+import DButton from "discourse/ui-kit/d-button";
+import DTextarea from "discourse/ui-kit/d-textarea";
+import DToggleSwitch from "discourse/ui-kit/d-toggle-switch";
 import I18n, { i18n } from "discourse-i18n";
-import ProcessStepListEditor from "./process-step-list-editor";
-import ProcessVisualEditor from "./process-visual-editor";
+import ProcessStepListEditor from "./process-step-list-editor.gjs";
+import ProcessVisualEditor from "./process-visual-editor.gjs";
 
 export default class ProcessEditor extends Component {
   @service adminPluginNavManager;
@@ -37,6 +37,10 @@ export default class ProcessEditor extends Component {
 
   get showingStepsVisual() {
     return this.stepsView === "visual";
+  }
+
+  get showSteps() {
+    return this.args.process.id > 0;
   }
 
   @action
@@ -129,10 +133,6 @@ export default class ProcessEditor extends Component {
     }
   }
 
-  get showSteps() {
-    return this.args.process.id > 0;
-  }
-
   validationWarningMessage(warning) {
     const code = warning.code;
 
@@ -176,12 +176,12 @@ export default class ProcessEditor extends Component {
 
   <template>
     <DBreadcrumbsItem
-      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes/{{@model.id}}"
       @label={{i18n "admin.process_manager.processes.process.short_title"}}
+      @path="/admin/plugins/{{this.adminPluginNavManager.currentPlugin.name}}/processes/{{@model.id}}"
     />
     <BackButton
-      @route="adminPlugins.show.processes"
       @label="admin.process_manager.processes.back"
+      @route="adminPlugins.show.processes"
     />
     {{#if @process.name}}
       <h2>{{I18n.t
@@ -211,8 +211,8 @@ export default class ProcessEditor extends Component {
       <div class="control-group">
         <DToggleSwitch
           class="process-editor__enabled"
-          @state={{@process.enabled}}
           @label="admin.process_manager.processes.enabled"
+          @state={{@process.enabled}}
           {{on "click" this.toggleEnabled}}
         />
       </div>
@@ -220,37 +220,37 @@ export default class ProcessEditor extends Component {
         <label>{{I18n.t "admin.process_manager.processes.name"}}</label>
         <Input
           class="process-editor__name"
+          disabled={{this.editingModel.system}}
           @type="text"
           @value={{this.editingModel.name}}
-          disabled={{this.editingModel.system}}
         />
       </div>
       <div class="control-group">
         <label>{{I18n.t "admin.process_manager.processes.description"}}</label>
-        <Textarea
+        <DTextarea
           class="process-editor__description"
+          disabled={{this.editingModel.system}}
           @input={{withEventValue (fn (mut this.editingModel.description))}}
           @value={{this.editingModel.description}}
-          disabled={{this.editingModel.system}}
         />
       </div>
       <div class="control-group">
         <label>{{I18n.t "admin.process_manager.processes.overdue_days"}}</label>
         <Input
           class="process-editor__overdue-days"
-          @type="number"
-          min="0"
-          @value={{this.editingModel.overdue_days}}
           disabled={{this.editingModel.system}}
+          min="0"
+          @type="number"
+          @value={{this.editingModel.overdue_days}}
         />
         <p>{{i18n "admin.process_manager.processes.overdue_days_help"}}</p>
       </div>
       <div class="control-group">
         <DToggleSwitch
           class="process-editor__show-kanban-tags"
-          @state={{this.editingModel.show_kanban_tags}}
-          @label="admin.process_manager.processes.show_kanban_tags"
           @disabled={{this.editingModel.system}}
+          @label="admin.process_manager.processes.show_kanban_tags"
+          @state={{this.editingModel.show_kanban_tags}}
           {{on "click" this.toggleShowKanbanTags}}
         />
         <p>{{i18n "admin.process_manager.processes.show_kanban_tags_help"}}</p>
@@ -284,23 +284,23 @@ export default class ProcessEditor extends Component {
         <div class="control-group process-editor__steps-panel">
           <div class="process-editor__steps-tabs">
             <button
-              type="button"
               class={{if
                 this.showingStepsList
                 "btn btn-primary process-editor__steps-tab"
                 "btn btn-default process-editor__steps-tab"
               }}
+              type="button"
               {{on "click" this.showStepsList}}
             >
               {{i18n "admin.process_manager.processes.steps.tabs.list"}}
             </button>
             <button
-              type="button"
               class={{if
                 this.showingStepsVisual
                 "btn btn-primary process-editor__steps-tab"
                 "btn btn-default process-editor__steps-tab"
               }}
+              type="button"
               {{on "click" this.showStepsVisual}}
             >
               {{i18n "admin.process_manager.processes.steps.tabs.visual"}}
@@ -310,14 +310,14 @@ export default class ProcessEditor extends Component {
           {{#if this.showingStepsList}}
             <ProcessStepListEditor
               class="process-editor__steps"
-              @process={{@process}}
               @disabled={{this.editingModel.system}}
               @onChange={{this.stepsChanged}}
+              @process={{@process}}
             />
           {{else}}
             <ProcessVisualEditor
-              @process={{@process}}
               @disabled={{this.editingModel.system}}
+              @process={{@process}}
             />
           {{/if}}
         </div>
@@ -330,8 +330,8 @@ export default class ProcessEditor extends Component {
         >{{I18n.t "admin.process_manager.processes.save"}}</DButton>
         {{#if this.showDelete}}
           <DButton
-            @action={{this.delete}}
             class="btn-danger process-editor__delete"
+            @action={{this.delete}}
           >
             {{I18n.t "admin.process_manager.processes.delete"}}
           </DButton>

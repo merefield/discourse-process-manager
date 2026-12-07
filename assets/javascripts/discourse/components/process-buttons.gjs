@@ -3,9 +3,9 @@ import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import DButton from "discourse/components/d-button";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
 export default class ProcessButtonsComponent extends Component {
@@ -77,8 +77,8 @@ export default class ProcessButtonsComponent extends Component {
           <DButton
             class="btn-primary"
             @action={{fn this.actOnProcess processAction}}
-            @label={{this.processActionLabel processAction}}
             @disabled={{this.actionsDisabled}}
+            @label={{this.processActionLabel processAction}}
           />
           {{#if (this.processActionHelperText processAction)}}
             <div class="process-action-helper">{{this.processActionHelperText

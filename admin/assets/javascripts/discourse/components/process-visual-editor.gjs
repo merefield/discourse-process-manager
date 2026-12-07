@@ -8,11 +8,11 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
-import DButton from "discourse/components/d-button";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { bind } from "discourse/lib/decorators";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
 export default class ProcessVisualEditor extends Component {
@@ -123,6 +123,10 @@ export default class ProcessVisualEditor extends Component {
     return (
       Math.max(0, ...this.processSteps.map((step) => step.position || 0)) + 1
     );
+  }
+
+  get routeObstaclePadding() {
+    return 36;
   }
 
   @bind
@@ -1754,10 +1758,6 @@ export default class ProcessVisualEditor extends Component {
     return segments.slice(1, -1);
   }
 
-  get routeObstaclePadding() {
-    return 36;
-  }
-
   segmentIntersectsRect(segment, rect, padding) {
     const left = rect.left - padding;
     const right = rect.right + padding;
@@ -2333,21 +2333,21 @@ export default class ProcessVisualEditor extends Component {
       <div class="process-visual-editor__add-step">
         <Input
           class="process-visual-editor__new-step-name"
-          @value={{this.newStepName}}
           placeholder={{i18n
             "admin.process_manager.processes.visual.new_step_name"
           }}
+          @value={{this.newStepName}}
         />
         <CategoryChooser
-          @value={{this.newStepCategoryId}}
           @onChangeCategory={{this.updateNewStepCategory}}
+          @value={{this.newStepCategoryId}}
         />
         <DButton
           class="btn-primary process-visual-editor__add-step-button"
           @action={{this.addStep}}
+          @disabled={{@disabled}}
           @label="admin.process_manager.processes.visual.add_step"
           @title="admin.process_manager.processes.visual.add_step_title"
-          @disabled={{@disabled}}
         />
       </div>
 
@@ -2364,7 +2364,7 @@ export default class ProcessVisualEditor extends Component {
           }}
           {{on "dragover" this.dragConnectorOverBoard}}
         >
-          <svg class="process-visual-editor__edge-layer" aria-hidden="true">
+          <svg aria-hidden="true" class="process-visual-editor__edge-layer">
             <defs>
               <marker
                 id="process-visual-editor-arrowhead"
@@ -2381,12 +2381,12 @@ export default class ProcessVisualEditor extends Component {
             {{#each this.edgeLayouts as |edge|}}
               <path
                 class="process-visual-editor__edge-path"
-                data-process-step-option-id={{edge.step_option.id}}
-                data-process-source-step-id={{edge.source_step_id}}
-                data-process-target-process-step-id={{edge.target_process_step_id}}
-                data-process-source-side={{edge.source_side}}
-                data-process-target-side={{edge.target_side}}
                 d={{edge.path}}
+                data-process-source-side={{edge.source_side}}
+                data-process-source-step-id={{edge.source_step_id}}
+                data-process-step-option-id={{edge.step_option.id}}
+                data-process-target-process-step-id={{edge.target_process_step_id}}
+                data-process-target-side={{edge.target_side}}
               ></path>
             {{/each}}
             {{#if this.previewPath}}
@@ -2406,10 +2406,10 @@ export default class ProcessVisualEditor extends Component {
               >
                 <DButton
                   class="btn-danger btn-small process-visual-editor__delete-option"
-                  @icon="xmark"
-                  @title="admin.process_manager.processes.visual.delete_connector"
                   @action={{fn this.confirmDeleteStepOption edge.step_option}}
                   @disabled={{@disabled}}
+                  @icon="xmark"
+                  @title="admin.process_manager.processes.visual.delete_connector"
                 />
                 <select
                   data-process-step-option-id={{edge.step_option.id}}
@@ -2424,11 +2424,11 @@ export default class ProcessVisualEditor extends Component {
                 >
                   {{#each this.processOptions as |processOption|}}
                     <option
-                      value={{processOption.id}}
                       selected={{this.isProcessOptionSelected
                         edge.step_option
                         processOption
                       }}
+                      value={{processOption.id}}
                     >
                       {{this.processOptionLabel processOption.id}}
                     </option>
@@ -2453,10 +2453,10 @@ export default class ProcessVisualEditor extends Component {
                   </span>
                   <DButton
                     class="btn-small btn-default process-visual-editor__add-step-to-lane"
-                    @icon="plus"
-                    @title="admin.process_manager.processes.visual.add_step_to_lane"
                     @action={{fn this.addStepToLane lane}}
                     @disabled={{@disabled}}
+                    @icon="plus"
+                    @title="admin.process_manager.processes.visual.add_step_to_lane"
                   />
                 </header>
 
@@ -2487,25 +2487,25 @@ export default class ProcessVisualEditor extends Component {
                         >
                           <DButton
                             class="btn-danger btn-small process-visual-editor__delete-step"
-                            @icon="xmark"
-                            @title="admin.process_manager.processes.visual.delete_step"
                             @action={{fn this.confirmDeleteStep step}}
                             @disabled={{@disabled}}
+                            @icon="xmark"
+                            @title="admin.process_manager.processes.visual.delete_step"
                           />
 
                           {{#each this.connectorSides as |side|}}
                             <button
-                              type="button"
-                              class={{this.connectorHandleClass step side}}
                               aria-label={{this.connectorHandleLabel step side}}
                               aria-pressed={{if
                                 (this.connectorHandleSelected step side)
                                 "true"
                                 "false"
                               }}
-                              title={{this.connectorHandleLabel step side}}
+                              class={{this.connectorHandleClass step side}}
                               data-process-connector-side={{side}}
                               draggable={{if @disabled false true}}
+                              title={{this.connectorHandleLabel step side}}
+                              type="button"
                               {{on
                                 "click"
                                 (fn this.activateConnectorHandle step side)
