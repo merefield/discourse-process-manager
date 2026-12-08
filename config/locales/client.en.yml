@@ -127,6 +127,9 @@ en:
       site_settings:
         categories:
           process_manager: "Process Manager"
+        process_manager_ai_model_type:
+          language_model: "Language model"
+          decision_model: "Decision model"
       process_manager:
         title: "Process Manager"
         processes:
@@ -174,7 +177,7 @@ en:
             overdue_days: "Step overdue days override"
             overdue_days_help: "Blank uses process/global defaults. 0 disables overdue behavior for this step."
             title: "Steps"
-            list_description: "Define the process steps, categories, overdue rules, and optional direct OpenAI prompts used by this process."
+            list_description: "Define the process steps, categories, overdue rules, and optional AI prompts used by this process."
             new: "Add a new step"
             none: "No steps have been added yet."
             name: "Name"

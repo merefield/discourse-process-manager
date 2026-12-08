@@ -4,7 +4,12 @@ plugins:
     default: true
   process_manager_openai_api_key:
     client: false
-    default: ''
+    secret: true
+    default: ""
+  process_manager_typesafe_api_key:
+    client: false
+    secret: true
+    default: ""
   process_manager_overdue_days_default:
     client: true
     type: integer
@@ -14,16 +19,101 @@ plugins:
     client: false
     default: ""
     type: string
-  process_manager_ai_model:
+  process_manager_ai_model_type:
+    client: false
+    type: enum
+    enum: "ProcessManager::AiModelTypeSiteSetting"
+    default: language_model
+  process_manager_ai_language_model_provider:
+    client: false
+    type: enum
+    default: OpenAI
+    choices:
+      - OpenAI
+    depends_on:
+      - process_manager_ai_model_type
+    depends_on_values:
+      process_manager_ai_model_type:
+        - language_model
+    depends_behavior: "hidden"
+  process_manager_ai_openai_language_model:
     client: false
     type: enum
     default: gpt-4o-mini
     choices:
-      - gpt-3.5-turbo
-      - gpt-4o
+      - gpt-6.2-astra
+      - gpt-6.2-sol
+      - gpt-6.1-terra
+      - gpt-6-astra
+      - gpt-6.1-sol
+      - gpt-6-sol
+      - gpt-6-luna
+      - gpt-5.6
+      - gpt-5.6-sol
+      - gpt-5.6-terra
+      - gpt-5.6-luna
+      - gpt-5.5
+      - gpt-5.5-pro
+      - gpt-5.4
+      - gpt-5.4-pro
+      - gpt-5.4-mini
+      - gpt-5.4-nano
+      - gpt-5.2
+      - gpt-5.2-pro
+      - gpt-5.1
+      - gpt-5
+      - gpt-5-pro
+      - gpt-5-mini
+      - gpt-5-nano
+      - gpt-4.1
+      - gpt-4.1-mini
       - gpt-4o-mini
-      - gpt-4-turbo
-      - gpt-4
+    depends_on:
+      - process_manager_ai_language_model_provider
+    depends_on_values:
+      process_manager_ai_language_model_provider:
+        - OpenAI
+    depends_behavior: "hidden"
+    dependent_setting_display: "inline"
+  process_manager_ai_decision_model_provider:
+    client: false
+    type: enum
+    default: OpenAI
+    choices:
+      - OpenAI
+      - TypeSafe
+    depends_on:
+      - process_manager_ai_model_type
+    depends_on_values:
+      process_manager_ai_model_type:
+        - decision_model
+    depends_behavior: "hidden"
+  process_manager_ai_openai_decision_model:
+    client: false
+    type: enum
+    default: gpt-6-luna
+    choices:
+      - gpt-6-luna
+    depends_on:
+      - process_manager_ai_decision_model_provider
+    depends_on_values:
+      process_manager_ai_decision_model_provider:
+        - OpenAI
+    depends_behavior: "hidden"
+    dependent_setting_display: "inline"
+  process_manager_ai_typesafe_decision_model:
+    client: false
+    type: enum
+    default: jev-latest
+    choices:
+      - jev-latest
+    depends_on:
+      - process_manager_ai_decision_model_provider
+    depends_on_values:
+      process_manager_ai_decision_model_provider:
+        - TypeSafe
+    depends_behavior: "hidden"
+    dependent_setting_display: "inline"
   process_manager_charts_allowed_groups:
     client: false
     type: group_list
