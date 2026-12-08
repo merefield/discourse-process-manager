@@ -6,7 +6,7 @@ export default class AdminPluginsShowProcessesStepsEdit extends DiscourseRoute {
       "adminPlugins.show.processes.steps"
     );
     const id = parseInt(params.step_id, 10);
-    const processStep = allProcessSteps.findBy("id", id);
+    const processStep = allProcessSteps.find((step) => step.id === id);
 
     const processSteps = await this.store.findAll("process-step", {
       process_id: processStep.process_id,
