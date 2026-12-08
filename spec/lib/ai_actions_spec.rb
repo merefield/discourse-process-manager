@@ -49,6 +49,7 @@ describe ProcessManager::AiActions do
   end
 
   let(:prompt) { "Choose from accept, reject. Topic: #{first_post.raw}" }
+  let(:openai_responses_url) { "https://api.openai.com/v1/responses" }
   let(:openai_decisions_url) { "https://api.openai.com/v1/decisions" }
   let(:jev_url) { "https://api.typesafe.ai/v1/systemone" }
 
@@ -68,7 +69,7 @@ describe ProcessManager::AiActions do
       SiteSetting.process_manager_ai_openai_language_model = "gpt-6.2-sol"
 
       request =
-        stub_request(:post, "https://api.openai.com/v1/responses").with(
+        stub_request(:post, openai_responses_url).with(
           headers: {
             "Authorization" => "Bearer test-openai-key",
           },
@@ -239,27 +240,120 @@ describe ProcessManager::AiActions do
       }
     end
 
-    it "keeps processing other topics after a provider error" do
-      use_decision_provider("OpenAI")
-      next_topic = Fabricate(:topic, category_id: start_step.category_id)
-      Fabricate(:post, topic: next_topic)
-      next_state =
+    context "when a provider does not return a usable choice" do
+      fab!(:next_state) do
+        next_topic = Fabricate(:topic, category_id: start_step.category_id)
+        Fabricate(:post, topic: next_topic)
         Fabricate(
           :process_state,
           topic_id: next_topic.id,
           process_id: process.id,
           process_step_id: start_step.id,
         )
-      stub_request(:post, openai_decisions_url).to_return(
-        { status: 503 },
-        { body: { answers: [{ type: "choice", choice: "accept" }] }.to_json },
-      )
+      end
 
-      described_class.new.transition_all
+      let(:decision_response) do
+        {
+          body: {
+            answers: [{ type: "choice", name: "workflow_option", choice: "accept" }],
+          }.to_json,
+        }
+      end
 
-      expect([process_state.reload.process_step, next_state.reload.process_step]).to eq(
-        [start_step, accept_step],
-      )
+      let(:language_response) do
+        {
+          body: {
+            status: "completed",
+            output: [
+              { type: "message", content: [{ type: "output_text", text: '{"option":"accept"}' }] },
+            ],
+          }.to_json,
+        }
+      end
+
+      def expect_only_next_topic_to_advance
+        described_class.new.transition_all
+
+        expect([process_state.reload.process_step, next_state.reload.process_step]).to eq(
+          [start_step, accept_step],
+        )
+      end
+
+      it "continues processing after a request times out" do
+        use_decision_provider("OpenAI")
+        stub_request(:post, openai_decisions_url).to_timeout.then.to_return(decision_response)
+
+        expect_only_next_topic_to_advance
+      end
+
+      {
+        "an HTTP 503" => {
+          status: 503,
+        },
+        "invalid JSON" => {
+          body: '{"answers":',
+        },
+        "an OpenAI Decisions refusal" => {
+          body: { answers: [{ type: "refusal", name: "workflow_option" }] }.to_json,
+        },
+      }.each do |failure, failed_response|
+        it "continues processing after #{failure}" do
+          use_decision_provider("OpenAI")
+          stub_request(:post, openai_decisions_url).to_return(failed_response, decision_response)
+
+          expect_only_next_topic_to_advance
+        end
+      end
+
+      {
+        "an OpenAI Responses refusal" => {
+          status: "completed",
+          output: [
+            { type: "message", content: [{ type: "refusal", refusal: "I cannot answer." }] },
+          ],
+        },
+        "an incomplete OpenAI response" => {
+          status: "incomplete",
+          output: [
+            { type: "message", content: [{ type: "output_text", text: '{"option":"accept"}' }] },
+          ],
+        },
+        "a null output list" => {
+          status: "completed",
+          output: nil,
+        },
+        "null message content" => {
+          status: "completed",
+          output: [{ type: "message", content: nil }],
+        },
+        "unexpected output items" => {
+          status: "completed",
+          output: [nil, { type: "message", content: [nil, "unexpected content"] }],
+        },
+        "invalid JSON in the model output" => {
+          status: "completed",
+          output: [{ type: "message", content: [{ type: "output_text", text: '{"option":' }] }],
+        },
+      }.each do |failure, failed_response|
+        it "continues processing after #{failure}" do
+          stub_request(:post, openai_responses_url).to_return(
+            { body: failed_response.to_json },
+            language_response,
+          )
+
+          expect_only_next_topic_to_advance
+        end
+      end
+
+      it "continues processing after an unexpected Jev answers shape" do
+        use_decision_provider("TypeSafe")
+        stub_request(:post, jev_url).to_return(
+          { body: { answers: ["unexpected answer"] }.to_json },
+          { body: { answers: { workflow_option: { type: "choice", choice: "accept" } } }.to_json },
+        )
+
+        expect_only_next_topic_to_advance
+      end
     end
 
     it "ignores a decision for a step the topic already left" do

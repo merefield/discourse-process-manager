@@ -115,7 +115,8 @@ module ProcessManager
           },
         )
 
-      response&.dig("answers", QUESTION_NAME, "choice")
+      answer = response&.dig("answers", QUESTION_NAME)
+      answer["choice"] if answer.is_a?(Hash) && answer["type"] == "choice"
     end
 
     def openai_decision(model, prompt, instructions, options)
@@ -135,7 +136,10 @@ module ProcessManager
           ],
         )
 
-      response&.dig("answers", 0, "choice")
+      answer = response&.dig("answers", 0)
+      if answer.is_a?(Hash) && answer["type"] == "choice" && answer["name"] == QUESTION_NAME
+        answer["choice"]
+      end
     end
 
     def openai_language_choice(model, prompt, instructions, options)
@@ -160,9 +164,17 @@ module ProcessManager
 
       return unless response&.dig("status") == "completed"
 
-      message = response.fetch("output", []).find { |item| item["type"] == "message" }
-      content = message&.fetch("content", [])&.find { |item| item["type"] == "output_text" }
-      text = content&.dig("text")
+      output = response["output"]
+      return unless output.is_a?(Array)
+
+      message = output.grep(Hash).find { |item| item["type"] == "message" }
+      content = message&.dig("content")
+      return unless content.is_a?(Array)
+
+      content = content.grep(Hash)
+      return if content.any? { |item| item["type"] == "refusal" }
+
+      text = content.find { |item| item["type"] == "output_text" }&.dig("text")
       result = JSON.parse(text) if text.is_a?(String)
       result["option"] if result.is_a?(Hash)
     end
