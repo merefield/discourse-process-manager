@@ -38,6 +38,19 @@ RSpec.describe "Process admin list" do
     expect(list_page).to have_option_editor(step_option)
   end
 
+  it "shows the selected category and keeps it after saving and reopening the step" do
+    category = Fabricate(:category)
+    list_page.visit_step(step).choose_step_category(category)
+
+    expect(list_page).to have_step_category(category)
+
+    list_page.save_step
+    expect(PageObjects::Components::Toasts.new).to have_success("Step saved!")
+
+    list_page.visit_step(step)
+    expect(list_page).to have_step_category(category)
+  end
+
   it "opens the new step form from the list and after a reload" do
     list_page.visit_process(process).add_step
     expect(list_page).to have_new_step_editor

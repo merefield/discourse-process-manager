@@ -42,7 +42,7 @@ export default class ProcessStepEditor extends Component {
 
   @action
   updateCategory(categoryId) {
-    this.editingModel.category_id = categoryId;
+    this.editingModel.set("category_id", categoryId);
   }
 
   @action

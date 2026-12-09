@@ -4,6 +4,7 @@ module PageObjects
   module Pages
     class ProcessAdminList < PageObjects::Pages::Base
       PATH = "/admin/plugins/discourse-process-manager/processes"
+      STEP_CATEGORY_CHOOSER = ".process-step-editor .category-chooser"
 
       def visit_process(process)
         page.visit "#{PATH}/#{process.id}/edit"
@@ -27,6 +28,25 @@ module PageObjects
 
       def has_step_editor?(step)
         has_css?("h2", text: "Editing step: #{step.name}")
+      end
+
+      def choose_step_category(category)
+        PageObjects::Components::SelectKit.new(STEP_CATEGORY_CHOOSER).select_row_by_value(
+          category.id,
+        )
+        self
+      end
+
+      def has_step_category?(category)
+        has_css?(
+          "#{STEP_CATEGORY_CHOOSER} .select-kit-header[data-value='#{category.id}']",
+          text: category.name,
+        )
+      end
+
+      def save_step
+        find(".process-step-editor .process-editor__save").click
+        self
       end
 
       def add_step
