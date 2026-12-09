@@ -251,7 +251,7 @@ export default class ProcessStepOptionsListEditor extends Component {
                       @models={{array
                         @processStep.process_id
                         @processStep.id
-                        stepOption
+                        stepOption.id
                       }}
                       @route="adminPlugins.show.processes.steps.options.edit"
                     >{{i18n "admin.process_manager.processes.edit"}}
@@ -264,7 +264,7 @@ export default class ProcessStepOptionsListEditor extends Component {
         {{/if}}
         <ProcessLinkButton
           @label="admin.process_manager.processes.steps.options.new"
-          @model={{@processStep}}
+          @model={{@processStep.id}}
           @route="adminPlugins.show.processes.steps.options.new"
         />
       {{/if}}

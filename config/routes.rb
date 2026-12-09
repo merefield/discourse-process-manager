@@ -3,6 +3,19 @@ Discourse::Application.routes.draw do
   mount ::ProcessManager::Engine, at: "discourse-process-manager"
 
   scope "/admin/plugins/discourse-process-manager" do
+    constraints AdminConstraint.new do
+      scope "processes/:process_id/process-steps",
+            defaults: {
+              plugin_id: ::ProcessManager::PLUGIN_NAME,
+            },
+            format: false do
+        get "new" => "admin/plugins#show"
+        get ":step_id/edit" => "admin/plugins#show"
+        get ":step_id/process-step-options/new" => "admin/plugins#show"
+        get ":step_id/process-step-options/:option_id/edit" => "admin/plugins#show"
+      end
+    end
+
     resources :processes, controller: "process_manager/admin/processes" do
       resources :process_steps,
                 only: %i[index edit show],

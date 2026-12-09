@@ -117,7 +117,7 @@ RSpec.describe "Process admin visual" do
 
     visual_page.drag_connector(queue_step, review_step)
 
-    expect(visual_page).to have_any_option_control
+    expect(visual_page).to have_arrow_between_steps(queue_step, review_step)
     step_option =
       ProcessManager::ProcessStepOption.find_by!(
         process_step_id: queue_step.id,
@@ -130,7 +130,7 @@ RSpec.describe "Process admin visual" do
 
     visual_page.drag_existing_connector_target(review_step, done_step)
 
-    expect(visual_page).to have_option(step_option)
+    expect(visual_page).to have_arrow_target(step_option, done_step)
     expect(step_option.reload.target_process_step_id).to eq(done_step.id)
   end
 

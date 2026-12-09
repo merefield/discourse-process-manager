@@ -136,10 +136,6 @@ module PageObjects
           JS
       end
 
-      def has_any_option_control?
-        has_css?(".process-visual-editor__option")
-      end
-
       def has_no_new_arrow_option_control?
         has_no_css?(".process-visual-editor__link-option") && has_no_content?("New arrow option")
       end
@@ -167,6 +163,18 @@ module PageObjects
 
       def has_arrow_link_for_option?(step_option)
         has_css?("#{option_selector(step_option)}") && has_css?(".process-visual-editor__edge-path")
+      end
+
+      def has_arrow_between_steps?(source_step, target_step)
+        has_css?(
+          ".process-visual-editor__edge-path[data-process-source-step-id='#{source_step.id}'][data-process-target-process-step-id='#{target_step.id}']",
+        )
+      end
+
+      def has_arrow_target?(step_option, target_step)
+        has_css?(
+          ".process-visual-editor__edge-path[data-process-step-option-id='#{step_option.id}'][data-process-target-process-step-id='#{target_step.id}']",
+        )
       end
 
       def has_only_orthogonal_arrow_paths?

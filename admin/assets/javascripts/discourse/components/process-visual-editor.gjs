@@ -2287,7 +2287,7 @@ export default class ProcessVisualEditor extends Component {
   addStepToLane(lane) {
     this.router.transitionTo(
       "adminPlugins.show.processes.steps.new",
-      this.args.process,
+      this.args.process.id,
       {
         queryParams: {
           category_id: lane.id,
@@ -2339,7 +2339,7 @@ export default class ProcessVisualEditor extends Component {
           @value={{this.newStepName}}
         />
         <CategoryChooser
-          @onChangeCategory={{this.updateNewStepCategory}}
+          @onChange={{this.updateNewStepCategory}}
           @value={{this.newStepCategoryId}}
         />
         <DButton

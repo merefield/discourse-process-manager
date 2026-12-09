@@ -22,7 +22,6 @@ import ProcessVisualEditor from "./process-visual-editor.gjs";
 export default class ProcessEditor extends Component {
   @service adminPluginNavManager;
   @service router;
-  @service store;
   @service dialog;
   @service toasts;
 
@@ -68,15 +67,11 @@ export default class ProcessEditor extends Component {
     this.args.process.setProperties(this.editingModel);
     try {
       await this.args.process.save();
-      this.#sortProcesses();
       this.toasts.success({
         data: { message: i18n("admin.process_manager.processes.saved") },
-        duration: 2000,
+        duration: "short",
       });
-      this.router.transitionTo(
-        "adminPlugins.show.processes",
-        this.store.findAll("process")
-      );
+      await this.#returnToList();
     } catch (e) {
       this.args.process.setProperties(backupModel);
       popupAjaxError(e);
@@ -91,13 +86,9 @@ export default class ProcessEditor extends Component {
   delete() {
     return this.dialog.confirm({
       message: i18n("admin.process_manager.processes.confirm_delete"),
-      didConfirm: () => {
-        return this.args.process.destroyRecord().then(() => {
-          this.router.transitionTo(
-            "adminPlugins.show.processes",
-            this.store.findAll("process")
-          );
-        });
+      didConfirm: async () => {
+        await this.args.process.destroyRecord();
+        await this.#returnToList();
       },
     });
   }
@@ -115,7 +106,7 @@ export default class ProcessEditor extends Component {
     );
   }
 
-  async toggleField(field, sortProcesses) {
+  async toggleField(field) {
     this.args.process.set(field, !this.args.process[field]);
     this.editingModel.set(field, this.args.process[field]);
     if (!this.args.process.isNew) {
@@ -124,9 +115,6 @@ export default class ProcessEditor extends Component {
         args[field] = this.args.process[field];
 
         await this.args.process.update(args);
-        if (sortProcesses) {
-          this.#sortProcesses();
-        }
       } catch (e) {
         popupAjaxError(e);
       }
@@ -166,12 +154,9 @@ export default class ProcessEditor extends Component {
     return code;
   }
 
-  #sortProcesses() {
-    const sorted = this.args.processes.toArray().sort((a, b) => {
-      return a.name.localeCompare(b.name);
-    });
-    this.args.processes.clear();
-    this.args.processes.setObjects(sorted);
+  async #returnToList() {
+    await this.router.transitionTo("adminPlugins.show.processes");
+    await this.router.refresh("adminPlugins.show.processes");
   }
 
   <template>

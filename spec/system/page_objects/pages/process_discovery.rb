@@ -88,8 +88,8 @@ module PageObjects
         self
       end
 
-      def process_chart_point_count
-        find(".process-burndown__chart").native["data-point-count"].to_i
+      def has_process_chart_point_count?(count)
+        has_css?(".process-burndown__chart[data-point-count='#{count}']")
       end
 
       def toggle_my_categories

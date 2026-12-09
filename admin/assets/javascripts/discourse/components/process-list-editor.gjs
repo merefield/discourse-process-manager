@@ -35,7 +35,7 @@ export default class ProcessListEditor extends Component {
     />
     <section class="process-list-editor__current admin-detail pull-left">
       {{#if @currentProcess}}
-        <ProcessEditor @process={{@currentProcess}} @processes={{@processes}} />
+        <ProcessEditor @process={{@currentProcess}} />
       {{else}}
         {{#if @processes}}
           <table class="content-list process-list-editor d-admin-table">

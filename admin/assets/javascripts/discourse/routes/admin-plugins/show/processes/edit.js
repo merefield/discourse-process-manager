@@ -9,12 +9,4 @@ export default class AdminPluginsShowProcessesEdit extends DiscourseRoute {
     const id = parseInt(params.process_id, 10);
     return this.store.find("process", id, { reload: true });
   }
-
-  setupController(controller, model) {
-    super.setupController(controller, model);
-    controller.set(
-      "allProcesses",
-      this.modelFor("adminPlugins.show.processes")
-    );
-  }
 }
