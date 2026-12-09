@@ -56,7 +56,7 @@ export default class ProcessStepOptionEditor extends Component {
         data: {
           message: i18n("admin.process_manager.processes.steps.saved"),
         },
-        duration: 2000,
+        duration: "short",
       });
       this.router.transitionTo(
         "adminPlugins.show.processes.steps.edit",
@@ -82,7 +82,7 @@ export default class ProcessStepOptionEditor extends Component {
             data: {
               message: i18n("admin.process_manager.processes.steps.deleted"),
             },
-            duration: 2000,
+            duration: "short",
           });
           this.router.transitionTo(
             "adminPlugins.show.processes.edit",

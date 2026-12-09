@@ -15,8 +15,6 @@ module(
         { id: 1, process_id: 42 },
         { id: 2, process_id: 42 },
       ];
-      processSteps.findBy = (key, value) =>
-        processSteps.find((step) => step[key] === value);
 
       route.modelFor = (routeName) => {
         assert.strictEqual(

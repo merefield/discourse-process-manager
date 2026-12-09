@@ -250,7 +250,7 @@ export default class ProcessStepsListEditor extends Component {
                     {{/unless}}
                     <LinkTo
                       class="btn btn-text btn-small"
-                      @models={{array @process.id step}}
+                      @models={{array @process.id step.id}}
                       @route="adminPlugins.show.processes.steps.edit"
                     >{{i18n "admin.process_manager.processes.edit"}}
                     </LinkTo>
@@ -262,7 +262,7 @@ export default class ProcessStepsListEditor extends Component {
         {{/if}}
         <ProcessLinkButton
           @label="admin.process_manager.processes.steps.new"
-          @model={{@process}}
+          @model={{@process.id}}
           @route="adminPlugins.show.processes.steps.new"
         />
       {{/if}}

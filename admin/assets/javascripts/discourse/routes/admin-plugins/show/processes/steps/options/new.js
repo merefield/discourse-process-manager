@@ -2,22 +2,22 @@ import DiscourseRoute from "discourse/routes/discourse";
 
 export default class AdminPluginsShowProcessesStepOptionsNew extends DiscourseRoute {
   async model() {
-    // Get the parent process step
-    const processStep = this.modelFor(
-      "adminPlugins.show.processes.steps.options"
+    const parentRoute = "adminPlugins.show.processes.steps.options";
+    const stepId = Number(this.paramsFor(parentRoute).step_id);
+    const processStep = this.modelFor("adminPlugins.show.processes.steps").find(
+      (step) => step.id === stepId
     );
-    // Create a new process step record
+    const stepOptions = this.modelFor(parentRoute);
+    const lastPosition = stepOptions.reduce(
+      (position, option) => Math.max(position, option.position ?? 0),
+      0
+    );
+
     const record = this.store.createRecord("process-step-option", {
       process_step_id: processStep.id,
-      position:
-        processStep.process_step_options.length > 0
-          ? processStep.process_step_options[
-              processStep.process_step_options.length - 1
-            ].position + 1
-          : 1,
+      position: lastPosition + 1,
     });
 
-    // Attach it to the parent process to current step
     record.set("processStep", processStep);
 
     return record;
@@ -29,7 +29,7 @@ export default class AdminPluginsShowProcessesStepOptionsNew extends DiscourseRo
     const processOptions = await this.store.findAll("process-option");
     controller.set("processOptions", processOptions.content);
     const processSteps = await this.store.findAll("process-step", {
-      process_id: this.currentModel.processStep.process_id,
+      process_id: model.processStep.process_id,
     });
     controller.set("processSteps", processSteps.content);
   }

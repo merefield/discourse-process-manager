@@ -95,7 +95,7 @@ RSpec.describe "Process charts" do
     expect(process_discovery_page).to have_process_chart_legend_step("Review")
     expect(process_discovery_page).to have_process_chart_legend_step("Approval")
     expect(process_discovery_page).to have_process_chart_legend_step("Done")
-    expect(process_discovery_page.process_chart_point_count).to eq(14)
+    expect(process_discovery_page).to have_process_chart_point_count(14)
     expect(process_discovery_page).to have_chart_weeks_option(1)
     expect(process_discovery_page).to have_view_then_period_order
   end
@@ -107,7 +107,7 @@ RSpec.describe "Process charts" do
 
     expect(page).to have_current_path(%r{/processes\?.*chart_weeks=12}, url: true)
     expect(page).to have_current_path(%r{/processes\?.*process_view=chart}, url: true)
-    expect(process_discovery_page.process_chart_point_count).to eq(84)
+    expect(process_discovery_page).to have_process_chart_point_count(84)
   end
 
   it "supports a one-week period in chart mode" do
@@ -116,7 +116,7 @@ RSpec.describe "Process charts" do
     process_discovery_page.select_chart_weeks(1)
 
     expect(page).to have_current_path(%r{/processes\?.*chart_weeks=1}, url: true)
-    expect(process_discovery_page.process_chart_point_count).to eq(7)
+    expect(process_discovery_page).to have_process_chart_point_count(7)
   end
 
   it "supports switching chart mode from process discovery view dropdown" do

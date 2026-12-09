@@ -6,7 +6,9 @@ export default class AdminPluginsShowProcessesStepOptionsEdit extends DiscourseR
       "adminPlugins.show.processes.steps.options"
     );
     const id = parseInt(params.option_id, 10);
-    const processStepOption = allProcessStepOptions.findBy("id", id);
+    const processStepOption = allProcessStepOptions.find(
+      (option) => option.id === id
+    );
     return processStepOption;
   }
 
